@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Menú</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Gestión de Prácticas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="irAPractica('basica')">Práctica 1 - Básica</a>
+                    </li>
+                    <li class="nav-item" id="navImagenes">
+                        <a class="nav-link" href="#" onclick="irAPractica('plantilla')">Práctica 2 - Plantilla</a>
+                    </li>
+                    <li class="nav-item" id="navResponsables">
+                        <a class="nav-link" href="#" onclick="irAPractica('responsables')">Práctica 3 - Con Responsables</a>
+                    </li>
+                    <li class="nav-item" id="navUsuarios">
+                        <a class="nav-link" href="#" onclick="irAPractica('usuarios')">Práctica 4 - Usuarios</a>
+                    </li>
+                </ul>
+                <span class="navbar-text text-white me-3" id="userInfo"></span>
+                <button class="btn btn-outline-light btn-sm" onclick="logout()">Salir</button>
+            </div>
+        </div>
+  </nav>
+    
+<div class="container mt-5">
+  <h1 class="mb-4">Sistema Usuarios</h1>
+  <a href="registro.html" class="btn btn-primary mb-2">Registrar</a>
+  <a href="cambiar-password.html" class="btn btn-warning mb-2">Cambiar contraseña</a>
+  <button class="btn btn-success mb-2" onclick="verUsuarios()">Ver usuarios</button>
+  <a href="index.html" class="btn btn-secondary mb-2">Volver</a>
+</div>
+
+<script>
+  function verUsuarios() {
+    const token = localStorage.getItem('token');
+
+    fetch('/usuarios', {
+      headers: {
+        'Authorization': 'Bearer ' + token
+      }
+    })
+    .then(res => res.text())
+    .then(html => {
+      document.open();
+      document.write(html);
+      document.close();
+    });
+  }
+
+    function irAPractica(tipo) {
+            switch(tipo) {
+                case 'basica':
+                    window.location.href = 'proyectos_basica.html';
+                    break;
+                case 'plantilla':
+                    window.location.href = 'plantilla.html';
+                    break;
+                case 'responsables':
+                    // ✅ Bloqueo por si intenta forzar acceso
+                    if (rol !== 'admin') {
+                        window.location.href = 'index.html';
+                        return;
+                    }
+                    window.location.href = 'proyectos_responsables.html';
+                    break;
+                case 'usuarios':
+                    // ✅ Bloqueo por si intenta forzar acceso
+                    if (rol !== 'admin') {
+                        window.location.href = 'login.html  ';
+                        return;
+                    }
+                    window.location.href = 'index-usuarios.html';
+                    break;
+            }
+        }
+
+                async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+            } catch (error) {
+                console.error('Error al cerrar sesión:', error);
+            }
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            localStorage.removeItem('rol');
+            document.cookie = 'token=; Max-Age=0; path=/';
+            window.location.href = 'login.html';
+        }
+
+
+</script>
+
+</body>
+</html>

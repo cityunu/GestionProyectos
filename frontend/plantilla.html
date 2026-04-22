@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyectos Básica</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Gestión de Prácticas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="irAPractica('basica')">Práctica 1 - Básica</a>
+                    </li>
+                    <li class="nav-item" id="navImagenes">
+                        <a class="nav-link" href="#" onclick="irAPractica('plantilla')">Práctica 2 - Plantilla</a>
+                    </li>
+                    <li class="nav-item" id="navResponsables">
+                        <a class="nav-link" href="#" onclick="irAPractica('responsables')">Práctica 3 - Con Responsables</a>
+                    </li>
+                    <li class="nav-item" id="navUsuarios">
+                        <a class="nav-link" href="#" onclick="irAPractica('usuarios')">Práctica 4 - Usuarios</a>
+                    </li>
+                </ul>
+                <span class="navbar-text text-white me-3" id="userInfo"></span>
+                <button class="btn btn-outline-light btn-sm" onclick="logout()">Salir</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="alert alert-info">
+            <h4>Práctica 1 - Esta es una plantilla</h4>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const usuario = localStorage.getItem('usuario');
+        const rol = localStorage.getItem('rol');
+
+        if (!token) window.location.href = 'login.html';
+
+        document.getElementById('userInfo').textContent = `${usuario} (${rol})`;
+
+        // ✅ Ocultar Práctica 3 si no es admin
+        if (rol !== 'admin') {
+            document.getElementById('navResponsables').style.display = 'none';
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+            } catch (e) {}
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            localStorage.removeItem('rol');
+            document.cookie = 'token=; Max-Age=0; path=/';
+            window.location.href = 'login.html';
+        }
+
+         function irAPractica(tipo) {
+            switch(tipo) {
+                case 'basica':
+                    window.location.href = 'proyectos_basica.html';
+                    break;
+                case 'plantilla':
+                    window.location.href = 'plantilla.html';
+                    break;
+                case 'responsables':
+                    // ✅ Bloqueo por si intenta forzar acceso
+                    if (rol !== 'admin') {
+                        window.location.href = 'index.html';
+                        return;
+                    }
+                    window.location.href = 'proyectos_responsables.html';
+                    break;
+                case 'usuarios':
+                    // ✅ Bloqueo por si intenta forzar acceso
+                    if (rol !== 'admin') {
+                        window.location.href = 'login.html  ';
+                        return;
+                    }
+                    window.location.href = 'index-usuarios.html';
+                    break;
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
